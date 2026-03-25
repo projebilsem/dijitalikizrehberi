@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okul Bahçesi Dijital İkiz Rehberi</title>
+  <style>
+    :root{
+      --bg:#eef7fb;
+      --panel:#ffffff;
+      --primary:#2f7d6a;
+      --primary-2:#5aa38f;
+      --accent:#1f5d87;
+      --text:#173042;
+      --muted:#64808f;
+      --line:#d7e7ee;
+      --shadow:0 10px 30px rgba(23,48,66,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#dff1f7 0%, #eef7fb 100%);
+    }
+    .hero{
+      padding:36px 20px 24px;
+      background:linear-gradient(135deg,#0f5f74,#2f7d6a 55%,#77b89f);
+      color:#fff;
+    }
+    .hero-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:center}
+    .hero h1{font-size:40px;line-height:1.08;margin:0 0 12px}
+    .hero p{font-size:17px;line-height:1.6;margin:0 0 18px;color:#e8f7ff}
+    .pill-row{display:flex;flex-wrap:wrap;gap:10px}
+    .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:10px 14px;border-radius:999px;font-size:14px}
+    .hero-card{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.2);
+      border-radius:22px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    .hero-card h3{margin:0 0 12px;font-size:20px}
+    .hero-card ul{margin:0;padding-left:18px;line-height:1.7}
+
+    .wrap{max-width:1200px;margin:0 auto;padding:26px 20px 50px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .search{flex:1;min-width:260px;position:relative}
+    .search input{
+      width:100%;padding:15px 16px 15px 46px;border-radius:14px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);font-size:15px;
+    }
+    .search .icon{position:absolute;left:15px;top:12px;font-size:18px;color:var(--muted)}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .tab-btn{border:none;background:#fff;color:var(--text);padding:11px 14px;border-radius:12px;cursor:pointer;border:1px solid var(--line);box-shadow:var(--shadow);font-weight:700}
+    .tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    .layout{display:grid;grid-template-columns:320px 1fr;gap:18px}
+    .sidebar,.content-panel,.faq-panel,.qa-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .sidebar{padding:18px;position:sticky;top:16px;height:max-content}
+    .sidebar h3,.content-panel h2,.faq-panel h2,.qa-panel h2{margin-top:0}
+    .module-list{display:grid;gap:10px}
+    .module-btn{
+      text-align:left;border:1px solid var(--line);background:#f7fcff;padding:14px;border-radius:14px;cursor:pointer;transition:.2s;
+    }
+    .module-btn:hover{transform:translateY(-1px)}
+    .module-btn.active{background:#e8f7f1;border-color:#9bcdbd}
+    .module-btn strong{display:block;margin-bottom:5px}
+    .module-btn span{color:var(--muted);font-size:13px;line-height:1.45}
+
+    .content-panel{padding:24px}
+    .step-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .badge{display:inline-block;background:#eaf6fb;color:var(--accent);padding:8px 11px;border-radius:999px;font-size:13px;font-weight:700}
+    .module-title{font-size:30px;margin:0}
+    .summary{font-size:16px;line-height:1.7;color:#355060}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+    .card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fbfeff}
+    .card h4{margin:0 0 10px;font-size:18px}
+    .card ul,.card ol{margin:0;padding-left:18px;line-height:1.7}
+    .tip{margin-top:16px;background:#eefaf4;border-left:5px solid var(--primary);padding:14px 16px;border-radius:12px;line-height:1.7}
+    .warn{background:#fff6ec;border-left-color:#e5a147}
+    .steps{margin-top:20px;display:grid;gap:12px}
+    .step{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .step-num{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;font-weight:700}
+    .step h5{margin:0 0 8px;font-size:18px}
+    .step p{margin:0;line-height:1.7;color:#365266}
+
+    .faq-panel,.qa-panel{padding:24px}
+    .faq-grid{display:grid;gap:12px}
+    details{border:1px solid var(--line);border-radius:14px;background:#fbfeff;padding:14px}
+    summary{cursor:pointer;font-weight:700}
+    details p{color:#3b5b69;line-height:1.7;margin:10px 0 0}
+
+    .qa-box{display:grid;gap:14px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{border:none;background:#eef6fb;border:1px solid var(--line);padding:10px 12px;border-radius:999px;cursor:pointer}
+    textarea{width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);padding:14px;font:inherit;resize:vertical}
+    .ask-row{display:flex;gap:10px;flex-wrap:wrap}
+    .primary-btn{border:none;background:var(--primary);color:#fff;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:700}
+    .ghost-btn{border:1px solid var(--line);background:#fff;padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:700}
+    .answer{padding:16px;border:1px solid var(--line);border-radius:14px;background:#f8fcfe;line-height:1.75;color:#2f4858;white-space:pre-wrap}
+    .footer-note{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
+
+    .hidden{display:none}
+    @media (max-width: 980px){
+      .hero-inner,.layout,.grid{grid-template-columns:1fr}
+      .sidebar{position:static}
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Okul Bahçesi Dijital İkiz Rehberi</h1>
+        <p>Öğrenciler ve öğretmenler için hazırlanmış bu rehber uygulama; ArcGIS Online araçlarını kullanarak okul bahçesi için dijital ikiz oluşturma, veri toplama, 3B sahne hazırlama ve gösterge paneli oluşturma adımlarını modüller halinde açıklar.</p>
+        <div class="pill-row">
+          <div class="pill">ArcGIS Online</div>
+          <div class="pill">Survey123</div>
+          <div class="pill">Scene Viewer</div>
+          <div class="pill">Dashboards</div>
+          <div class="pill">Soru-Cevap Bölümü</div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>Bu rehberde neler var?</h3>
+        <ul>
+          <li>Materyaller ve hazırlık süreci</li>
+          <li>Google Earth ile alan çizimi</li>
+          <li>KMZ → GeoJSON dönüştürme adımları</li>
+          <li>Survey123 ile iki form tasarımı</li>
+          <li>Scene Viewer ile 3B dijital ikiz oluşturma</li>
+          <li>Dashboard ile veri görselleştirme</li>
+          <li>Sensör verilerinin kullanımı</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="search">
+        <span class="icon">🔎</span>
+        <input id="searchInput" type="text" placeholder="Modül veya soru ara: Survey123, GeoJSON, sensör, dashboard..." />
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="rehber">Rehber Modüller</button>
+        <button class="tab-btn" data-tab="sss">Sık Sorulan Sorular</button>
+        <button class="tab-btn" data-tab="qa">Soru-Cevap</button>
+      </div>
+    </div>
+
+    <section id="tab-rehber" class="tab-panel">
+      <div class="layout">
+        <aside class="sidebar">
+          <h3>Modüller</h3>
+          <div id="moduleList" class="module-list"></div>
+          <div class="footer-note">İpucu: Önce hazırlık modülünü, sonra veri toplama ve 3B sahne modüllerini sırayla inceleyin.</div>
+        </aside>
+        <section class="content-panel">
+          <div class="step-header">
+            <span class="badge" id="moduleBadge">Modül</span>
+            <span class="badge" id="moduleDuration">Tahmini süre</span>
+          </div>
+          <h2 class="module-title" id="moduleTitle"></h2>
+          <p class="summary" id="moduleSummary"></p>
+          <div class="grid">
+            <div class="card">
+              <h4>Bu modülde öğrenecekleriniz</h4>
+              <ul id="moduleGoals"></ul>
+            </div>
+            <div class="card">
+              <h4>Gerekli araçlar</h4>
+              <ul id="moduleTools"></ul>
+            </div>
+          </div>
+          <div id="moduleTip" class="tip"></div>
+          <div class="steps" id="moduleSteps"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-sss" class="tab-panel hidden">
+      <div class="faq-panel">
+        <h2>Sık Sorulan Sorular</h2>
+        <div id="faqGrid" class="faq-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-qa" class="tab-panel hidden">
+      <div class="qa-panel">
+        <h2>Soru-Cevap Alanı</h2>
+        <p class="summary">Aşağıdaki hazır soruları seçebilir veya kendi sorunu yazabilirsin. Sistem, rehber içeriğine göre kısa ve anlaşılır yanıt üretir.</p>
+        <div class="qa-box">
+          <div class="chips" id="chips"></div>
+          <textarea id="questionInput" placeholder="Örnek: Scene Viewer'da bitki boyunu 3B görünümde nasıl ayarlarım?"></textarea>
+          <div class="ask-row">
+            <button id="askBtn" class="primary-btn">Yanıtı Göster</button>
+            <button id="clearBtn" class="ghost-btn">Temizle</button>
+          </div>
+          <div id="answerBox" class="answer">Burada yanıt görünecek.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const modules = [
+      {
+        id:'hazirlik',
+        short:'Modül 1',
+        duration:'8-10 dk',
+        title:'Materyaller ve Uygulama Hazırlıkları',
+        summary:'Dijital ikiz oluşturmadan önce amaç, araçlar, gözlem alanları ve veri toplama planı belirlenir. Okul bahçesindeki bitkiler incelenir, alanlar kodlanır ve kullanılacak uygulamalar netleştirilir.',
+        goals:[
+          'Projede hangi ArcGIS Online araçlarının kullanılacağını öğrenmek',
+          'Bahçedeki bitki alanlarını belirlemek ve alan kodları oluşturmak',
+          'Bitkileri türlerine ve sayılarına göre kodlamak',
+          'Sensör ve gözlem verilerinin neden gerekli olduğunu anlamak'
+        ],
+        tools:[
+          'ArcGIS Online hesabı',
+          'Google Earth',
+          'ArcGIS Survey123',
+          'ArcGIS Scene Viewer',
+          'ArcGIS Dashboards',
+          'FTVOGUE WiFi Toprak Sensörü ve Akıllı Bitki Higrometresi'
+        ],
+        tip:'İlk aşamada veri karmasını önlemek için bitki ve alan kodlarını sade ve tutarlı seçin. Örneğin Alan 1, Alan 2, Alan 3; AÇ1, ÇI1, ZE1 gibi.',
+        steps:[
+          ['Proje amacını belirleyin','Okul bahçesindeki bitkileri dijital ortamda izlemek, 3B sahnede göstermek ve öğrencilerin bu modeli inceleyebilmesini sağlamak temel amaçtır.'],
+          ['Bahçeyi gözlemleyin','Bitkilerin yoğun olduğu alanları belirleyin. Sadece otla kaplı veya çalışmaya dahil edilmeyecek alanları dışarıda bırakın.'],
+          ['Alan kodlarını oluşturun','Bitkilerin bulunduğu alanları konumlarına göre kodlayın. Örneğin kuzeydoğu için Alan 1, kuzey için Alan 2, güneydoğu için Alan 3.'],
+          ['Bitkileri kodlayın','Tür ve sayı karışıklığını önlemek için her bitkiye bir kod verin. Örneğin AÇ1, ZE1, FÇ1 gibi.'],
+          ['Boy ve temel özellikleri ölçün','Bitki boyu gibi 3B sahnede kullanılacak temel fiziksel özellikleri not edin.']
+        ]
+      },
+      {
+        id:'google-earth',
+        short:'Modül 2',
+        duration:'6-8 dk',
+        title:'Google Earth ile Alan Çizimi',
+        summary:'Okul bahçesinin tamamı ve bitki alanları Google Earth üzerinde Polygon aracı ile çizilir. Böylece dijital ikizde kullanılacak alan sınırları hazırlanır.',
+        goals:[
+          'Bahçe ve bitki alanlarını poligon olarak çizmek',
+          'Çizilen alanları ayrı dosyalar halinde kaydetmek',
+          'Neden birden fazla alan katmanı gerektiğini anlamak'
+        ],
+        tools:[
+          'Google Earth web veya masaüstü sürümü',
+          'Polygon çizim aracı',
+          'KMZ dışa aktarma seçeneği'
+        ],
+        tip:'Bahçenin tamamı için bir poligon, bitki alanlarının her biri için ayrı poligon çizmek sonraki aşamalarda renk ve sembol ayarlarını kolaylaştırır.',
+        steps:[
+          ['Google Earth açın','Okulun bulunduğu konuma gidin ve uydu görüntüsü üzerinden bahçeyi net biçimde görün.'],
+          ['Bahçenin tamamını çizin','Polygon aracını kullanarak okul bahçesinin genel sınırını çizin ve kaydedin.'],
+          ['Bitki alanlarını ayrı ayrı çizin','Çalı ve ağaç bulunan her alan için ayrı poligonlar oluşturun.'],
+          ['Dosyaları KMZ olarak kaydedin','Bahçe ve alan katmanlarını anlaşılır isimlerle bilgisayara kaydedin.'],
+          ['İsimlendirmeyi düzenli yapın','Ortak bir adlandırma kullanın: okul_bahcesi.kmz, alan1.kmz, alan2.kmz, alan3.kmz gibi.']
+        ]
+      },
+      {
+        id:'geojson',
+        short:'Modül 3',
+        duration:'4-5 dk',
+        title:'KMZ Dosyalarını GeoJSON’a Dönüştürme',
+        summary:'Scene Viewer bazı durumlarda KMZ dosyalarını doğrudan kullanmadığı için alan katmanları GeoJSON formatına dönüştürülür. Böylece katmanlar sahnede daha sorunsuz açılır.',
+        goals:[
+          'KMZ ve GeoJSON farkını anlamak',
+          'Dönüştürme adımlarını öğrenmek',
+          'Sahneye uygun veri formatı hazırlamak'
+        ],
+        tools:[
+          'KMZ to GeoJSON dönüştürücü web aracı',
+          'Bilgisayara kayıt klasörü'
+        ],
+        tip:'Dönüştürme sonrası dosyaların açılıp açılmadığını kontrol edin. Çok büyük veya eksik çizilmiş poligonlar ileride hata çıkarabilir.',
+        steps:[
+          ['Dönüştürücü sayfayı açın','KMZ dönüştürme için kullanılan web aracına girin.'],
+          ['KMZ dosyasını yükleyin','Her alan dosyasını ayrı ayrı ekleyin.'],
+          ['Çıktı formatını GeoJSON seçin','Dönüştürme tamamlandığında dosyayı bilgisayarınıza indirin.'],
+          ['Dosyaları yeniden adlandırın','alan1.geojson gibi anlaşılır isimler verin.'],
+          ['Kontrol edin','Dosyanın boş veya bozuk olmadığını açarak doğrulayın.']
+        ]
+      },
+      {
+        id:'survey123-bitki',
+        short:'Modül 4',
+        duration:'12-15 dk',
+        title:'Survey123 ile Bitki Gözlem Formu Hazırlama',
+        summary:'Bitki gözlem formu; bitki türü, konumu, sağlık durumu, fotoğrafı ve gözlem tarihi gibi verileri toplamak için hazırlanır. Bu formdan gelen kayıtlar özellik katmanı olarak dijital ikize aktarılır.',
+        goals:[
+          'Boş anket açarak soru blokları ile form oluşturmak',
+          'Konum seçimi, fotoğraf ve gözlem alanları eklemek',
+          'Bitki kimlik ve sağlık verilerini bir arada toplamak'
+        ],
+        tools:[
+          'ArcGIS Survey123 Web Designer',
+          'Metin, tek seçimli, harita, görüntü ve tarih blokları'
+        ],
+        tip:'Bitki ID, tür adı ve alan kodu zorunlu alanlar olarak ayarlanırsa veri girişindeki karışıklık büyük ölçüde azalır.',
+        steps:[
+          ['Boş anket oluşturun','Survey123 ana sayfasından yeni bir boş anket açın.'],
+          ['Kimlik sorularını ekleyin','Bitki ID, Tür Adı, Bitki Grubu alanlarını formun başına ekleyin.'],
+          ['Konum sorusunu ekleyin','Haritadan konum seçimi ekleyin ve altlık olarak uydu görüntüsünü seçin.'],
+          ['Alan kodu ve fiziksel özellikleri ekleyin','Alan kodu, tahmini yaş, bitki boyu, sağlık durumu ve yaprak rengi alanlarını oluşturun.'],
+          ['Fotoğraf ve not ekleyin','Bitkinin güncel durumunu belgelemek için fotoğraf yükleme ve gözlem notu bölümü ekleyin.'],
+          ['Tarih alanı ekleyin','Gözlemlerin zamana göre izlenmesi için gözlem tarihi ekleyin ve formu yayınlayın.']
+        ]
+      },
+      {
+        id:'survey123-malzeme',
+        short:'Modül 5',
+        duration:'8-10 dk',
+        title:'Çevresel Malzeme Formu Hazırlama',
+        summary:'Park bankı, piknik masası, elektrik kutusu, çöp konteyneri gibi çevresel malzemeler de dijital ikize dahil edilerek bahçenin daha bütüncül bir modeli oluşturulur.',
+        goals:[
+          'İkinci bir form ile bahçe donatılarını kaydetmek',
+          'Malzemelerin tür ve konum bilgisini toplamak',
+          'Dijital ikizi sadece bitkilerle sınırlı tutmamak'
+        ],
+        tools:[
+          'ArcGIS Survey123',
+          'Metin, tek seçimli ve harita blokları'
+        ],
+        tip:'Çevresel malzeme formunu bitki formundan ayrı tutmak veri yönetimini kolaylaştırır. Sonradan her katman için farklı 3B semboller seçebilirsiniz.',
+        steps:[
+          ['Yeni form açın','Çevresel malzemeler için ikinci bir boş anket oluşturun.'],
+          ['Malzeme numarası ekleyin','Her kayıt için ayırt edici bir malzeme numarası oluşturun.'],
+          ['Tür alanını hazırlayın','Park bankı, piknik masası, çöp konteyneri, basketbol potası gibi seçenekleri ekleyin.'],
+          ['Konum ekleyin','Her malzemenin haritadaki yerini seçin ve formu yayınlayın.'],
+          ['Kayıtları toplayın','Bahçedeki malzemeleri form aracılığıyla tek tek kaydedin.']
+        ]
+      },
+      {
+        id:'scene-viewer',
+        short:'Modül 6',
+        duration:'14-18 dk',
+        title:'Scene Viewer ile 3B Dijital İkiz Oluşturma',
+        summary:'Alan katmanları, bitki gözlem formu katmanı ve çevresel malzeme katmanı Scene Viewer içine eklenir. Her katmana uygun renk, 3B tür ve öznitelik ayarları verilerek gerçek görünüme yakın bir sahne oluşturulur.',
+        goals:[
+          'Sahneye farklı veri katmanları eklemek',
+          'Bitki katmanını 3B tür ve boy bilgisine göre ayarlamak',
+          'Açılır pencereleri form verilerine göre düzenlemek'
+        ],
+        tools:[
+          'ArcGIS Scene Viewer',
+          'Topographic sahne altlığı',
+          'Katman ekleme ve semboloji ayarları'
+        ],
+        tip:'Bitki boyu alanını 3B yükseklik olarak kullanmak, sahnenin gerçeğe yakın görünmesini sağlar. Tür adı alanını sembol seçiminde kullanmak da çok işe yarar.',
+        steps:[
+          ['Yeni sahne açın','ArcGIS Online içinde Scene Viewer açın ve Topographic altlığını seçin.'],
+          ['Katmanları ekleyin','GeoJSON alan katmanları ile iki Survey123 özellik katmanını sahneye yükleyin.'],
+          ['Zemin ve alan renklerini ayarlayın','Okul zemini için gri, bitki alanları için yeşil gibi anlaşılır renkler belirleyin.'],
+          ['Bitki katmanını 3B ayarlayın','Tür adını görselleştirme alanı olarak seçin, bitki örtüsü sembollerini belirleyin ve bitki boyuna göre 3B yükseklik verin.'],
+          ['Malzeme katmanını sembolleştirin','Bank, konteyner veya pota gibi ögeleri uygun 3B sembollerle gösterin.'],
+          ['Açılır pencereleri düzenleyin','Bitkiye tıklanınca Survey123 formundan gelen bilgiler görünür olsun.']
+        ]
+      },
+      {
+        id:'dashboard',
+        short:'Modül 7',
+        duration:'10-12 dk',
+        title:'Dashboards ile Gösterge Paneli Oluşturma',
+        summary:'3B sahne tek başına yeterli değildir. Kullanıcının bitki sayısı, tür dağılımı ve alanlara göre tür durumu gibi bilgileri aynı ekranda görmesi için gösterge paneli hazırlanır.',
+        goals:[
+          'Sahneyi panelin merkezine yerleştirmek',
+          'Ölçü, pasta grafik ve seri çizge eklemek',
+          'Bitki verilerini anlaşılır biçimde sunmak'
+        ],
+        tools:[
+          'ArcGIS Dashboards',
+          'Map/scene elementi',
+          'Indicator, Pie Chart, Serial Chart öğeleri'
+        ],
+        tip:'Grafikleri çok kalabalık yapmayın. Öğrencilerin en hızlı anlayacağı üç öğe: toplam bitki sayısı, tür dağılımı ve alana göre tür dağılımıdır.',
+        steps:[
+          ['Yeni dashboard oluşturun','ArcGIS Dashboards açın ve yeni bir gösterge paneli hazırlayın.'],
+          ['3B sahneyi merkeze ekleyin','Scene Viewer’da oluşturduğunuz sahneyi panelin ana öğesi yapın.'],
+          ['Harita araçlarını açın','Lejant, ölçüm, döndürme, yakınlaştırma ve uzaklaştırma seçeneklerini aktif edin.'],
+          ['Ölçü ekleyin','Toplam bitki sayısını gösteren bir gösterge oluşturun.'],
+          ['Pasta grafik ekleyin','Kategori alanı olarak tür adını seçin ve yüzdelik dağılımı gösterin.'],
+          ['Seri çizge ekleyin','Alan koduna göre ve tür adına göre bitki dağılımını gösteren grafik hazırlayın.']
+        ]
+      },
+      {
+        id:'sensor',
+        short:'Modül 8',
+        duration:'7-9 dk',
+        title:'Sensör Verilerini Gözlem Sürecine Katma',
+        summary:'Toprak sıcaklığı, nem ve besin durumu gibi veriler sensör yardımıyla izlenir. Bu veriler doğrudan dijital ikizde canlı görünmese bile gözlem sürecini destekler ve bitkiler hakkında karar vermeyi kolaylaştırır.',
+        goals:[
+          'Sensörü doğru yere yerleştirmeyi öğrenmek',
+          'Mobil uygulamada temel verileri okumak',
+          'Gözlem verileri ile sensör verisini birlikte yorumlamak'
+        ],
+        tools:[
+          'FTVOGUE WiFi Toprak Sensörü',
+          'Mobil uygulama',
+          'Düzenli gözlem planı'
+        ],
+        tip:'Sensörü bitkinin kök bölgesine yakın yerleştirin; ama doğrudan gövdeye yapıştırmayın. Ölçümler belli aralıklarla tekrarlandığında daha anlamlı olur.',
+        steps:[
+          ['Sensörü yerleştirin','Cihazı bitkinin kök bölgesine yakın toprağa dikkatlice yerleştirin.'],
+          ['Uygulama bağlantısını kurun','WiFi bağlantısını ve mobil uygulamayı kullanarak verileri görünür hale getirin.'],
+          ['Temel verileri okuyun','Toprak nemi, sıcaklık ve besin durumu verilerini not edin.'],
+          ['Gözlemlerle karşılaştırın','Yaprak rengi, sağlık durumu ve fotoğraflarla sensör verilerini birlikte değerlendirin.'],
+          ['Karar çıkarın','Sulama, bakım ya da riskli durumlar hakkında veri temelli yorum yapın.']
+        ]
+      }
+    ];
+
+    const faqs = [
+      {
+        q:'Neden iki ayrı Survey123 formu hazırlanıyor?',
+        a:'Bitkiler ve çevresel malzemeler farklı veri türleri içerdiği için iki ayrı form kullanmak yönetimi kolaylaştırır. Böylece bitki katmanına 3B bitki sembolleri, malzeme katmanına ise bank veya pota gibi farklı semboller atanabilir.'
+      },
+      {
+        q:'KMZ dosyaları neden GeoJSON’a dönüştürülüyor?',
+        a:'Scene Viewer ve ArcGIS Online içinde katman ve öznitelik bilgilerinin daha sorunsuz okunması için GeoJSON daha uyumlu bir formattır.'
+      },
+      {
+        q:'Bitki boyu bilgisi neden önemli?',
+        a:'Bitki boyu, 3B sahnede yükseklik ve gerçekçilik sağlamak için kullanılır. Böylece sahnedeki ağaç ve çalılar birbirine benzemek yerine ölçülerine göre görünür.'
+      },
+      {
+        q:'Gösterge panelinde hangi grafikler en kullanışlıdır?',
+        a:'Toplam bitki sayısı göstergesi, tür dağılımı için pasta grafik ve alan koduna göre tür dağılımı için seri çizge başlangıç için yeterlidir.'
+      },
+      {
+        q:'Sensör verileri doğrudan ArcGIS’e canlı aktarılmak zorunda mı?',
+        a:'Hayır. İlk aşamada sensör verileri mobil uygulama üzerinden okunup gözlem notları ile birlikte yorumlanabilir. Daha sonra istenirse gelişmiş entegrasyon yapılabilir.'
+      }
+    ];
+
+    const quickQuestions = [
+      'Bitki gözlem formunda hangi sorular olmalı?',
+      'Scene Viewer’da bitki boyunu nasıl kullanırım?',
+      'Dashboard’da pasta grafik nasıl eklenir?',
+      'KMZ neden açılmıyor ve nasıl çözülür?',
+      'Sensör verilerini nasıl yorumlamalıyım?'
+    ];
+
+    const answerRules = [
+      {
+        keys:['bitki gözlem formu','hangi sorular','survey123'],
+        answer:'Bitki gözlem formunda en az şu alanlar bulunmalıdır: Bitki ID, Tür Adı, Bitki Grubu, Konum, Alan Kodu, Tahmini Yaş, Bitki Boyu, Sağlık Durumu, Yaprak Rengi, Fotoğraf, Gözlem Notu ve Gözlem Tarihi. Bu alanlar hem 3B sahnede gösterim hem de zaman içindeki gözlem için yeterli bir temel oluşturur.'
+      },
+      {
+        keys:['bitki boyu','scene viewer','3b'],
+        answer:'Scene Viewer içinde bitki gözlem katmanını seçtikten sonra görselleştirilecek alan olarak tür adını, yükseklik ya da boyutlandırma için ise bitki boyu alanını kullanabilirsiniz. Böylece her bitki gerçeğe daha yakın görünür.'
+      },
+      {
+        keys:['pasta grafik','dashboard'],
+        answer:'Dashboard içinde Öğe ekle menüsünden Pasta Grafik seçilir. Veri katmanı olarak Bitki Gözlem Formu katmanı belirlenir. Kategori alanı olarak Tür Adı seçildiğinde türlerin yüzdelik dağılımı görünür.'
+      },
+      {
+        keys:['kmz','açılmıyor','geojson'],
+        answer:'KMZ dosyaları bazı durumlarda Scene Viewer içinde doğrudan sorunsuz çalışmayabilir. Bu nedenle dosyaları bir dönüştürücü yardımıyla GeoJSON formatına çevirip yeniden yüklemek daha güvenilir bir yöntemdir.'
+      },
+      {
+        keys:['sensör','yorumlamalıyım','nem','sıcaklık','ec'],
+        answer:'Sensör verilerini tek başına değil gözlem verileriyle birlikte yorumlamalısınız. Örneğin nem düşükse yapraklarda zayıflama ya da kuruma belirtileri var mı diye kontrol edin. Sıcaklık, nem ve besin durumu birlikte değerlendirildiğinde daha sağlıklı sonuç çıkar.'
+      }
+    ];
+
+    const moduleList = document.getElementById('moduleList');
+    const moduleTitle = document.getElementById('moduleTitle');
+    const moduleSummary = document.getElementById('moduleSummary');
+    const moduleGoals = document.getElementById('moduleGoals');
+    const moduleTools = document.getElementById('moduleTools');
+    const moduleTip = document.getElementById('moduleTip');
+    const moduleSteps = document.getElementById('moduleSteps');
+    const moduleBadge = document.getElementById('moduleBadge');
+    const moduleDuration = document.getElementById('moduleDuration');
+    const faqGrid = document.getElementById('faqGrid');
+    const chips = document.getElementById('chips');
+    const questionInput = document.getElementById('questionInput');
+    const answerBox = document.getElementById('answerBox');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderModules(activeId='hazirlik', filter=''){
+      moduleList.innerHTML='';
+      const filtered = modules.filter(m => {
+        const hay = (m.title + ' ' + m.summary + ' ' + m.goals.join(' ') + ' ' + m.tools.join(' ')).toLowerCase();
+        return hay.includes(filter.toLowerCase());
+      });
+      filtered.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'module-btn' + (m.id===activeId ? ' active' : '');
+        btn.innerHTML = `<strong>${m.short} · ${m.title}</strong><span>${m.summary}</span>`;
+        btn.onclick = () => {
+          renderModules(m.id, searchInput.value);
+          renderModuleContent(m);
+        };
+        moduleList.appendChild(btn);
+      });
+      const current = filtered.find(m=>m.id===activeId) || filtered[0] || modules[0];
+      renderModuleContent(current);
+    }
+
+    function renderModuleContent(m){
+      moduleBadge.textContent = m.short;
+      moduleDuration.textContent = 'Tahmini süre: ' + m.duration;
+      moduleTitle.textContent = m.title;
+      moduleSummary.textContent = m.summary;
+      moduleGoals.innerHTML = m.goals.map(g=>`<li>${g}</li>`).join('');
+      moduleTools.innerHTML = m.tools.map(t=>`<li>${t}</li>`).join('');
+      moduleTip.textContent = m.tip;
+      moduleSteps.innerHTML = m.steps.map((s,i)=>`
+        <div class="step">
+          <div class="step-num">${i+1}</div>
+          <div>
+            <h5>${s[0]}</h5>
+            <p>${s[1]}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFaqs(filter=''){
+      const list = faqs.filter(f => (f.q + ' ' + f.a).toLowerCase().includes(filter.toLowerCase()));
+      faqGrid.innerHTML = list.map(f => `
+        <details>
+          <summary>${f.q}</summary>
+          <p>${f.a}</p>
+        </details>
+      `).join('');
+    }
+
+    function renderChips(){
+      chips.innerHTML = quickQuestions.map(q => `<button class="chip">${q}</button>`).join('');
+      [...chips.querySelectorAll('.chip')].forEach(chip => {
+        chip.onclick = () => questionInput.value = chip.textContent;
+      });
+    }
+
+    function answerQuestion(){
+      const q = questionInput.value.trim().toLowerCase();
+      if(!q){
+        answerBox.textContent = 'Lütfen bir soru yazın ya da hazır sorulardan birini seçin.';
+        return;
+      }
+      const found = answerRules.find(rule => rule.keys.some(k => q.includes(k)));
+      if(found){
+        answerBox.textContent = found.answer;
+      } else {
+        answerBox.textContent = 'Bu soruya kısa yanıt: İlgili modülü sırayla inceleyin ve özellikle veri toplama, Scene Viewer ve Dashboard bölümlerine bakın. Sorunuz çok özel bir adıma aitse önce hangi uygulamada olduğunuzu belirleyin; sonra araç, veri ve çıktı ilişkisini düşünerek ilerleyin.';
+      }
+    }
+
+    document.getElementById('askBtn').onclick = answerQuestion;
+    document.getElementById('clearBtn').onclick = () => {
+      questionInput.value='';
+      answerBox.textContent='Burada yanıt görünecek.';
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+      };
+    });
+
+    searchInput.addEventListener('input', e => {
+      const val = e.target.value;
+      renderModules(undefined, val);
+      renderFaqs(val);
+    });
+
+    renderModules();
+    renderFaqs();
+    renderChips();
+  </script>
+</body>
+</html>
